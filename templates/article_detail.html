@@ -94,7 +94,7 @@
                 <img
                     src="{{ url_for(
                         'static',
-                        filename='images/' + article['featured_image']
+              {{ article['featured_image'] if article['featured_image'].startswith('http') else url_for('static', filename='images/' + article['featured_image']) }}
                     ) }}"
                     alt="{{ article['title'] }}"
                 >

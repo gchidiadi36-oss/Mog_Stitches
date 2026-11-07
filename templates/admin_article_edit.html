@@ -56,10 +56,10 @@
 {% if article['featured_image'] %}
     <p>Current Featured Image:</p>
     <img
-        src="{{ url_for('static', filename='images/' + article['featured_image']) }}"
-        alt="Current featured image"
-        style="width: 200px; max-width: 100%; margin-bottom: 15px;"
-    >
+    src="{{ article['featured_image'] if article['featured_image'].startswith('http') else url_for('static', filename='images/' + article['featured_image']) }}"
+    alt="Current featured image"
+    style="max-width: 200px; height: auto;"
+>
 {% endif %}
 
 <br>

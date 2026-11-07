@@ -98,6 +98,11 @@ def init_db():
             """)
 
             conn.execute("""
+                ALTER TABLE gallery
+                ADD COLUMN IF NOT EXISTS cloudinary_public_id TEXT
+            """)
+
+            conn.execute("""
                 CREATE TABLE IF NOT EXISTS articles (
                     id SERIAL PRIMARY KEY,
                     title TEXT NOT NULL,
@@ -151,6 +156,12 @@ def init_db():
                 conn.execute("""
                     ALTER TABLE gallery
                     ADD COLUMN category TEXT NOT NULL DEFAULT 'Other'
+                """)
+
+            if "cloudinary_public_id" not in columns:
+                conn.execute("""
+                    ALTER TABLE gallery
+                    ADD COLUMN cloudinary_public_id TEXT
                 """)
 
             conn.execute("""

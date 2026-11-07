@@ -1,1 +1,8 @@
-__pycache__/ 
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+mog_stitches_backup.db

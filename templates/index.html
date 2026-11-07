@@ -304,15 +304,14 @@
 
         <div class="gallery-image-wrap">
 
-            <img
-                src="{{ url_for('static', filename='images/' + image['filename']) }}"
-                alt="{{ image['title'] or 'MOG Stitches bespoke fashion' }}"
-                loading="lazy"
-            >
-
-            <span class="gallery-image-category">
-                {{ (image['category'] or 'Other') | upper }}
-            </span>
+         <img
+    src="{{ image['filename'] if image['filename'].startswith('http') else url_for('static', filename='images/' + image['filename']) }}"
+    loading="lazy"
+    alt="{{ image['title'] or 'MOG Stitches Gallery' }}"
+>
+<span class="gallery-image-category">
+    {{ (image['category'] or 'Other') | upper }}
+</span>
 
         </div>
 
@@ -361,8 +360,7 @@
 
                 {% if article['featured_image'] %}
                     <img
-                        src="{{ url_for('static', filename=article['featured_image']) }}"
-                        alt="{{ article['title'] }}"
+{{ article['featured_image'] if article['featured_image'].startswith('http') else url_for('static', filename='images/' + article['featured_image']) }}                        alt="{{ article['title'] }}"
                         class="article-image"
                         loading="lazy"
                     >

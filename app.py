@@ -1,5 +1,7 @@
 import os
 from datetime import date
+import cloudinary
+import cloudinary.uploader
 
 from flask import Flask, render_template, request, redirect, url_for
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
@@ -15,6 +17,16 @@ init_db()
 app = Flask(__name__)
 
 app.secret_key = "CHANGE-THIS-TO-A-LONG-RANDOM-SECRET-KEY"
+# =========================
+# CLOUDINARY CONFIGURATION
+# =========================
+
+cloudinary.config(
+    cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.environ.get("CLOUDINARY_API_KEY"),
+    api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 
 
 # =========================
@@ -313,25 +325,26 @@ def admin_gallery_upload():
 
         if photo and photo.filename:
 
-            filename = photo.filename
-
-            upload_path = os.path.join(
-                app.static_folder,
-                "images",
-                filename
+            # Upload image to Cloudinary
+            upload_result = cloudinary.uploader.upload(
+                photo,
+                folder="mog_stitches/gallery",
+                resource_type="image"
             )
 
-            photo.save(upload_path)
+            image_url = upload_result["secure_url"]
+            public_id = upload_result["public_id"]
 
+            # Save image details in database
             conn = get_db()
 
             conn.execute(
                 """
                 INSERT INTO gallery
-                (filename, title, description, category)
-                VALUES (?, ?, ?, ?)
+                (filename, title, description, category, cloudinary_public_id)
+                VALUES (?, ?, ?, ?, ?)
                 """,
-                (filename, title, description, category)
+                (image_url, title, description, category, public_id)
             )
 
             conn.commit()
@@ -344,7 +357,6 @@ def admin_gallery_upload():
 # =========================
 # DELETE GALLERY IMAGE
 # =========================
-
 @app.route("/admin/gallery/delete/<int:image_id>", methods=["POST"])
 @login_required
 def delete_gallery_image(image_id):
@@ -358,16 +370,11 @@ def delete_gallery_image(image_id):
 
     if image:
 
-        filename = image["filename"]
+        public_id = image["cloudinary_public_id"]
 
-        file_path = os.path.join(
-            app.static_folder,
-            "images",
-            filename
-        )
-
-        if os.path.exists(file_path):
-            os.remove(file_path)
+        # Delete image from Cloudinary if it has a Cloudinary ID
+        if public_id:
+            cloudinary.uploader.destroy(public_id)
 
         conn.execute(
             "DELETE FROM gallery WHERE id = ?",
@@ -543,20 +550,21 @@ def edit_article(article_id):
         content = request.form.get("content")
         published = 1 if request.form.get("published") else 0
 
-        featured_image = request.files.get("featured_image")
+        # Keep the existing featured image by default
         filename = article["featured_image"]
 
+        featured_image = request.files.get("featured_image")
+
+        # Upload a replacement only when a new image is selected
         if featured_image and featured_image.filename:
 
-            filename = featured_image.filename
-
-            upload_path = os.path.join(
-                app.static_folder,
-                "images",
-                filename
+            upload_result = cloudinary.uploader.upload(
+                featured_image,
+                folder="mog_stitches/articles",
+                resource_type="image"
             )
 
-            featured_image.save(upload_path)
+            filename = upload_result["secure_url"]
 
         conn.execute(
             """

@@ -219,7 +219,7 @@
                  data-category="{{ image['category'] or 'Other' }}">
 
                 <img
-                    src="{{ url_for('static', filename='images/' + image['filename']) }}"
+                   src="{{ image['filename'] if image['filename'].startswith('http') else url_for('static', filename='images/' + image['filename']) }}"
                     alt="{{ image['title'] or 'MOG Stitches Collection' }}"
                     loading="lazy"
                 >
