@@ -5,4 +5,11 @@ __pycache__/
 !.env.example
 venv/
 .venv/
+
+mog_stitches.db
 mog_stitches_backup.db
+database_backup.zip
+
+import_live.py
+import_live_old.py
+migrate_to_neon.py

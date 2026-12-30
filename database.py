@@ -47,24 +47,51 @@ class PostgresConnection:
         return getattr(self.connection, name)
 
 
+
+
 def get_db():
     if DATABASE_URL:
+        import socket
+        import time
         import psycopg
+        from psycopg.conninfo import conninfo_to_dict
 
         url = DATABASE_URL
+
         if url.startswith("postgres://"):
             url = "postgresql://" + url[len("postgres://"):]
 
+        params = conninfo_to_dict(url)
+
+        last_error = None
+        for attempt in range(5):
+            try:
+                addresses = socket.getaddrinfo(
+                    params["host"],
+                    params.get("port") or 5432,
+                    socket.AF_INET,
+                    socket.SOCK_STREAM
+                )
+                params["hostaddr"] = addresses[0][4][0]
+                break
+            except socket.gaierror as e:
+                last_error = e
+                if attempt < 4:
+                    time.sleep(2)
+        else:
+            raise last_error
+
         connection = psycopg.connect(
-            url,
-            row_factory=hybrid_row_factory
+            **params,
+            row_factory=hybrid_row_factory,
+            connect_timeout=15
         )
+
         return PostgresConnection(connection)
 
     connection = sqlite3.connect(DATABASE)
     connection.row_factory = sqlite3.Row
     return connection
-
 
 def init_db():
     conn = get_db()
