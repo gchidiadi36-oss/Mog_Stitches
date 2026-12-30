@@ -487,15 +487,16 @@ def admin_article_new():
         featured_image = request.files.get("featured_image")
 
         filename = None
-
         if featured_image and featured_image.filename:
 
-            filename = featured_image.filename
+            upload_result = cloudinary.uploader.upload(
+                featured_image,
+                folder="mog_stitches/articles",
+                resource_type="image"
+            )
 
-            upload_path = os.path.join(
-                app.static_folder,
-                "images",
-                filename
+            filename = upload_result["secure_url"]
+            
             )
 
             featured_image.save(upload_path)
