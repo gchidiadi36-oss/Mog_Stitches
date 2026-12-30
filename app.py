@@ -496,11 +496,7 @@ def admin_article_new():
             )
 
             filename = upload_result["secure_url"]
-            
-            )
-
-            featured_image.save(upload_path)
-
+         
         conn = get_db()
 
         conn.execute(
