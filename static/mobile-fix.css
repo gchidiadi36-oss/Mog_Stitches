@@ -1,0 +1,72 @@
+/* ===== Top section: photo first, words below (nothing overlaps) ===== */
+
+#home {
+    background: #040e20 !important;
+    min-height: 0 !important;
+    padding: 90px 20px 40px !important;
+}
+
+#home::before {
+    content: "";
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 768 / 1376;          /* same shape as the photo */
+    background: url("images/hero.png") center / cover no-repeat;
+    margin-bottom: 24px;
+}
+
+/* the photo already shows the name and motto, so hide the repeated text */
+#home h2, #home h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* ===== Phones: one column ===== */
+
+@media (max-width: 768px) {
+    #about {
+        display: block !important;
+        padding: 60px 20px !important;
+    }
+    .about-image {
+        height: 380px !important;
+        margin-bottom: 30px;
+    }
+    .services-grid,
+    .contact-container,
+    .gallery-grid,
+    .footer-container,
+    .form-row {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* ===== Small tidy-ups ===== */
+
+/* remove the old boxes around the whole Services heading and grid */
+#services > div {
+    display: block;
+    width: auto;
+    min-height: 0;
+    margin: 0 auto 30px;
+    padding: 0;
+    background: none;
+    border: none;
+    transform: none !important;
+}
+#services > .services-grid { display: grid; }
+
+/* social buttons should not look like the WhatsApp button */
+#contact .social-links a {
+    background: transparent;
+    color: #d4af37;
+}
+
+/* ===== Laptops: keep the whole top photo inside the screen ===== */
+@media (min-width: 769px) {
+    #home::before { max-width: min(420px, 45vh); }
+}

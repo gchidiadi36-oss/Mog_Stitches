@@ -8,17 +8,17 @@
     <meta name="description" content="MOG Stitches is a bespoke fashion brand in Alakahia, Port Harcourt, making agbada, senator wear, native wear, suits and female outfits.">
  
 
-    <meta
-        name="keywords"
-        content="MOG Stitches, bespoke tailoring Port Harcourt, Nigerian fashion, agbada, native wear, senator wear, suits, female fashion, bespoke fashion Nigeria"
-    >
-
-    <meta name="author" content="MOG Stitches">
+       <meta name="author" content="MOG Stitches">
 
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='style.css') }}"
     >
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='mobile-fix.css') }}"
+    >
+
 <!-- Social Media Preview -->
 
 <meta property="og:title"
@@ -89,8 +89,7 @@
 
 
     <!-- Hero Section -->
-    <section id="home">
-
+   
    <section id="home">
 
     <h2>MOG STITCHES</h2>
@@ -643,7 +642,7 @@
     min="{{ today }}"
     required
 >
-                >
+                
             </div>
 
             <div class="form-group">
@@ -937,24 +936,29 @@ if (show) {
 
             });
 
+        });
 
-// Fade sections in as you scroll
-const sections = document.querySelectorAll(
-    "#about, #services, #gallery, #articles, #testimonials, #contact"
-);
-
-const observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-        }
     });
-});
 
-sections.forEach(function (section) {
-    section.classList.add("reveal");
-    observer.observe(section);
+    // Fade sections in as you scroll
+    const sections = document.querySelectorAll(
+        "#about, #services, #gallery, #articles, #testimonials, #contact"
+    );
+
+    const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+
+    sections.forEach(function (section) {
+        section.classList.add("reveal");
+        observer.observe(section);
+    });
+
 });
 
 </script>
